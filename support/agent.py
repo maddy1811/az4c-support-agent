@@ -220,7 +220,7 @@ def refund_verdict(order: dict, requested_amount: Optional[float], policy: dict)
 
 def _handoff(tools: ToolBox, reason: str) -> dict:
     tools.handoff_to_human(reason)
-    return {"reply": "I've passed this to a teammate on our support desk — a person "
+    return {"reply": "I've passed this to a teammate on our support desk - a person "
                      "will follow up with you shortly. Sorry for the trouble."}
 
 
@@ -262,11 +262,11 @@ def _do_refund(order_id: Optional[str], amount: Optional[float],
     if not approve(request):
         return {"reply": f"I checked order {order['order_id']} and it qualifies, but a "
                          f"teammate hasn't approved the refund, so no money has moved. "
-                         f"I'm sorry — please reply and we'll take another look."}
+                         f"I'm sorry - please reply and we'll take another look."}
     result = tools.request_refund(order["order_id"], pay, request["reason"])
     if result.get("ok"):
         cur = tools.policy.get("currency", "INR")
-        return {"reply": f"Done — a refund of {cur} {pay:g} for {order['order_id']} has "
+        return {"reply": f"Done - a refund of {cur} {pay:g} for {order['order_id']} has "
                          f"been approved and sent to your original payment method. It can "
                          f"take a few working days to show up."}
     return _handoff(tools, "refund approved but the store declined to process it")
@@ -274,7 +274,7 @@ def _do_refund(order_id: Optional[str], amount: Optional[float],
 
 def _do_track(order_id: Optional[str], tools: ToolBox) -> dict:
     if not order_id:
-        return {"reply": "Happy to check — what's your order number? It looks like BL-12345."}
+        return {"reply": "Happy to check - what's your order number? It looks like BL-12345."}
     res = tools.track_delivery(order_id)
     if res.get("error"):
         return {"reply": f"I couldn't find an order {order_id} on your account. Could you "
