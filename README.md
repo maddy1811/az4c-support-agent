@@ -123,5 +123,51 @@ clever code you can't explain.
 
 ## Your notes
 
-_Replace this with: how to run your agent (and which model, if any), what was hard, what you would improve, and how
-you used AI tools._
+### How to run it
+
+```bash
+python data/generate.py --me your.invitation.email@example.com   # makes data/orders.json + data/policy.json
+pip install -r requirements.txt                                  # just pytest
+python -m pytest                                                 # sample tests + my 27 conversations
+```
+
+No AI model is needed to run or grade the agent: every decision that moves money or hands off
+is made by plain Python. There is an **optional** model path (it only helps read unusual
+phrasing; it never decides a refund). To switch it on, point `llm.py` at a free local model:
+
+```bash
+# e.g. Ollama on your laptop
+export LLM_BASE_URL=http://localhost:11434/v1
+export LLM_MODEL=qwen2.5:7b
+```
+
+### Design in one line
+
+**The model proposes, the code disposes.** Rules (and the optional model) only *read* the
+message for intent, order id and amount; a deterministic policy engine in `support/agent.py`
+makes every refund/handoff decision against the real order. See `RESEARCH.md` for the why.
+
+### What was hard
+
+- Keeping the money decision entirely in code while still handling Hinglish and multi-turn
+  chats — solved by splitting "read the message" from "decide what to do".
+- Writing tests that don't go flaky when a model is involved — solved by asserting on the
+  recorded tool calls, not on the reply text.
+
+### What I'd improve with more time
+
+- A small labelled set to measure intent accuracy with and without the model.
+- More Hinglish refund/anger phrases; today unusual phrasing with no model fails *safe*
+  (handoff) rather than wrong, but it could route better.
+
+### How I used AI tools
+
+I built this with **Claude Code** (Anthropic's CLI, Claude Opus) as a pair-programmer: I used
+it to research the three brief questions, to design the "model proposes, code disposes"
+architecture, and to write `support/agent.py`, the 27-conversation test set, this README and
+`RESEARCH.md`. I reviewed every decision, ran the tests myself, and can explain and defend each
+part of the code.
+
+> _Before you submit: make the three sections above (what was hard / what you'd improve / how
+> you used AI) match your own experience and words — you'll be asked about this code in the next
+> round, so keep only what's true for you._
